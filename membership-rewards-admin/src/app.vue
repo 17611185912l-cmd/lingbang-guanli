@@ -13,7 +13,7 @@ import {loadStore,seedStore,storageKey} from './data'
 import PrototypeGuide from './components/prototype-guide.vue'
 import {providePageGuide,usePageGuide} from './spec/guide-context'
 import type {GuideContext,GuideTopic} from './spec/types'
-import {clone,diffConfig,validateModule,mergeModule,moduleNames,applyConfig,memberCloseModeLabels,memberClosedClockLabels,log,deliver,canRevokeVoucher,auditInvite,type Activity,type Config,type ConfigModule,type Grant,type InviteRecord,type Plan,type VoucherTemplate,type Store} from './model'
+import {clone,diffConfig,validateModule,mergeModule,moduleNames,applyConfig,memberCloseModeLabels,memberClosedClockLabels,log,deliver,canRevokeVoucher,auditInvite,processRegistration,type Role,type Activity,type Config,type ConfigModule,type Grant,type InviteRecord,type Plan,type VoucherTemplate,type Store} from './model'
 import {transactStore,StoreConflict,StoreRecoveryRequired} from './persistence'
 const loaded=loadStore(),store=ref<Store>(loaded.store),config=computed(()=>store.value.config),storageNotice=ref(loaded.notice)
 let storageToken=loaded.token
@@ -109,7 +109,7 @@ async function revoke(grant:Grant){
 }
 const auditOpen=ref(false),auditRecord=ref<InviteRecord|null>(null),auditResult=ref('pass'),auditReason=ref('')
 usePageGuide(()=>auditOpen.value?{topic:'audit',priority:30,detail:'当前选择：'+(auditResult.value==='pass'?'通过，按原快照处理':'不通过，不计奖')+'；核验说明必填。'}:null,guideBus)
-usePageGuide(()=>toolsOpen.value?{topic:'tools',priority:30}:null,guideBus)
+usePageGuide(()=>toolsOpen.value?{topic:'tools',priority:30,detail:demoRegistrationResult.value||undefined}:null,guideBus)
 function openAudit(r:InviteRecord){auditRecord.value=r;auditReason.value='';auditResult.value='pass';auditOpen.value=true}
 async function confirmAudit(){
  if(!allowed()||!auditRecord.value||busy.value)return
@@ -124,13 +124,47 @@ async function confirmAudit(){
 }
 function download(filename:string,content:string){const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download=filename;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportRecords(kind:string,rows:Record<string,string|number>[]){if(!canRead.value||!rows.length)return;const keys=Object.keys(rows[0]),cell=(value:unknown)=>'"'+String(value??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';download('领榜_'+kind+'_'+Date.now()+'.csv','\ufeff'+[keys.map(cell).join(','),...rows.map(row=>keys.map(key=>cell(row[key])).join(','))].join('\r\n'));ElMessage.success('已导出筛选后的 '+rows.length+' 条记录')}
+const demoRegistrationRole = ref<Role>('parent')
+const demoRegistrationResult = ref('')
+const hasRegistrationActivity = computed(() => config.value.activities.some(activity =>
+  activity.trigger === 'first-register' && activity.enabled && !activity.archived,
+))
+function simulateRegistration() {
+  if (!canEdit.value || busy.value || loading.value || loadError.value || storageRecoveryRequired || !hasRegistrationActivity.value) return
+  const uuid = crypto.randomUUID()
+  const userId = 'REG-DEMO-' + uuid
+  demoRegistrationResult.value = ''
+  try {
+    let total = 0
+    let issued = 0
+    persistMutation(next => {
+      const grants = processRegistration(next, {
+        id: 'REGISTER-DEMO-' + uuid,
+        at: Date.now(),
+        isNew: true,
+        user: {
+          id: userId, name: '注册演示用户 ' + uuid.slice(0, 6),
+          role: demoRegistrationRole.value, phone: '', memberExpiry: null, blocked: false,
+        },
+      }, next.config, next.configId)
+      total = grants.length
+      issued = grants.filter(grant => grant.status === '已发放').length
+      log(next, '模拟首次注册', userId, '到账 ' + issued + ' 张，待处理 ' + (total - issued) + ' 张')
+    })
+    demoRegistrationResult.value = total
+      ? '已到账 ' + issued + ' 张，待处理 ' + (total - issued) + ' 张。可在运营记录查看发放结果。'
+      : '注册完成，当前没有符合身份和时间条件的活动。'
+  } catch (error) {
+    ElMessage.error(persistenceError(error))
+  }
+}
 async function resetDemo(){
  if(!allowed()||busy.value)return
  busy.value=true;confirmationGuide.value={topic:'reset_confirm',priority:40}
  try{
   await ElMessageBox.confirm('仅重置此HTML在本机保存的配置与演示记录，现有小程序与其他页面不受影响。','重置本地演示',{type:'warning',confirmButtonText:'确认重置',cancelButtonText:'取消'})
   if(!allowed())return
-  try{persistMutation(()=>seedStore(),true)}catch(error){ElMessage.error(persistenceError(error));return}
+  try{persistMutation(()=>seedStore(),true);demoRegistrationResult.value=''}catch(error){ElMessage.error(persistenceError(error));return}
   toolsOpen.value=false;ElMessage.success('已恢复初始演示')
  }catch{/* Confirmation cancelled. */}finally{busy.value=false;confirmationGuide.value=null}
 }
@@ -159,7 +193,15 @@ watch(page,value=>{workspaceEl.value?.scrollTo({top:0});const url=new URL(locati
   <el-drawer v-model="configOpen" title="会员设置" size="min(1080px, calc(100vw - 72px))" :close-on-click-modal="true"><config-panel :key="editorGeneration" v-model="configEditor" :disabled="!canEdit||busy||confirmingSettings" @busy="settingsIconBusy=$event"/><el-alert v-if="saveError" :title="saveError" type="error" :closable="false" class="mt16"/><template #footer><el-button @click="configOpen=false">{{canEdit?'取消':'关闭'}}</el-button><el-button v-if="canEdit" type="primary" :loading="busy||confirmingSettings" :disabled="settingsIconBusy" @click="saveSettings">保存</el-button></template></el-drawer>
   <item-editor v-model="planOpen" :kind="editKind" :plan="selectedPlan" :template="selectedTemplate" :prefill-template="copiedTemplate" :readonly="!canEdit" :existing-ids="editKind==='plan'?config.member.plans.map(p=>p.id):config.vouchers.templates.map(t=>t.id)" :save-plan="savePlan" :save-template="saveTemplate"/>
   <el-dialog v-model="auditOpen" title="核验异常邀请" width="580px" :close-on-click-modal="false"><template v-if="auditRecord"><el-alert :title="auditRecord.id+' · '+auditRecord.inviteeId" type="info" :closable="false" class="mb20"/><el-form label-position="top"><el-form-item label="核验结果"><el-radio-group v-model="auditResult"><el-radio value="pass">通过，按原事件快照重新计奖</el-radio><el-radio value="reject">不通过，不计奖</el-radio></el-radio-group></el-form-item><el-form-item label="核验说明" required><el-input v-model="auditReason" type="textarea" :rows="3" maxlength="200" show-word-limit/></el-form-item></el-form></template><template #footer><el-button @click="auditOpen=false">取消</el-button><el-button type="primary" :disabled="!canEdit" :loading="busy" @click="confirmAudit">确认核验</el-button></template></el-dialog>
-  <el-dialog v-model="toolsOpen" title="原型验收工具" width="560px"><el-form label-position="top"><el-form-item label="角色权限"><el-radio-group v-model="role"><el-radio value="admin">运营管理员</el-radio><el-radio value="viewer">只读运营</el-radio><el-radio value="none">无访问权限</el-radio></el-radio-group></el-form-item><el-form-item label="页面状态"><el-button @click="toolsOpen=false;reload(true)">模拟加载失败</el-button><el-button @click="toolsOpen=false;reload()">恢复正常</el-button></el-form-item><el-form-item label="本地数据"><el-button type="danger" plain :disabled="!canEdit" @click="resetDemo">重置演示数据</el-button><span class="field-hint">仅重置当前页面的数据，不影响其他页面。</span></el-form-item></el-form><el-alert title="运营记录支持重试、撤回、核验和导出。无权限角色用于检查界面，不等于生产权限机制。" type="info" :closable="false"/><template #footer><el-button type="primary" @click="toolsOpen=false">完成</el-button></template></el-dialog>
+  <el-dialog v-model="toolsOpen" title="原型验收工具" width="560px"><el-form label-position="top"><el-form-item label="角色权限"><el-radio-group v-model="role"><el-radio value="admin">运营管理员</el-radio><el-radio value="viewer">只读运营</el-radio><el-radio value="none">无访问权限</el-radio></el-radio-group></el-form-item><el-form-item label="页面状态"><el-button @click="toolsOpen=false;reload(true)">模拟加载失败</el-button><el-button @click="toolsOpen=false;reload()">恢复正常</el-button></el-form-item><el-form-item label="首次注册发券演示">
+    <el-space wrap>
+     <el-select v-model="demoRegistrationRole" aria-label="演示注册身份" style="width:120px">
+      <el-option label="家长" value="parent"/><el-option label="老师" value="teacher"/>
+     </el-select>
+     <el-button :disabled="!canEdit||busy||loading||loadError||!!storageNotice||!hasRegistrationActivity" @click="simulateRegistration">模拟新用户首次注册</el-button>
+    </el-space>
+    <p class="field-hint">{{demoRegistrationResult || (hasRegistrationActivity?'创建一位演示新用户，按已保存的首次注册活动自动发券。':'请先保存并启用一个首次注册活动。')}}</p>
+   </el-form-item><el-form-item label="本地数据"><el-button type="danger" plain :disabled="!canEdit" @click="resetDemo">重置演示数据</el-button><span class="field-hint">仅重置当前页面的数据，不影响其他页面。</span></el-form-item></el-form><el-alert title="运营记录支持重试、撤回、核验和导出。无权限角色用于检查界面，不等于生产权限机制。" type="info" :closable="false"/><template #footer><el-button type="primary" @click="toolsOpen=false">完成</el-button></template></el-dialog>
  </div>
  <prototype-guide v-model="guideOpen" :context="guideContext"/>
 </template>

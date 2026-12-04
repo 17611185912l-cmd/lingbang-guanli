@@ -50,8 +50,13 @@ export type InvitationRules={period:'permanent'|'range';start:string;end:string;
 export type MemberReward={kind:'member';enabled:boolean;target:number;months:number;repeat:boolean;perUserLimit:number}
 export type VoucherReward={kind:'voucher';enabled:boolean;target:number;templateId:string;quantity:number;repeat:boolean;perUserLimit:number}
 export type ActivityReward=MemberReward|VoucherReward
+export const activityTriggerLabels = {
+  'invite-register': '邀请新用户首次完成注册',
+  'first-register': '新用户首次注册',
+} as const
+export type ActivityTrigger = keyof typeof activityTriggerLabels
 // Priority is retained only to read existing activity policies; new forms do not configure it.
-export type Activity=InvitationRules&{id:string;name:string;enabled:boolean;archived?:boolean;trigger:'invite-register';priority?:number;note:string;rewards:ActivityReward[]}
+export type Activity=InvitationRules&{id:string;name:string;enabled:boolean;archived?:boolean;trigger:ActivityTrigger;priority?:number;note:string;rewards:ActivityReward[]}
 export type Config = {
   demandPayment:{enabled:boolean;amount:number};
   member:{enabled:boolean; closeMode:MemberCloseMode; closedClock:MemberClosedClock; badgeIcon:string; plans:Plan[]; benefits:Benefit[]};
@@ -62,10 +67,17 @@ export type ConfigModule='member'|'plan'|'template'|'activity'|'demand-payment'
 export type Issue={section:string;field:string;message:string}
 export type Progress={count:number;target:number;months:number;version:string;reward?:ActivityReward;template?:VoucherTemplate;usage?:VoucherUsageRules}
 export type InviteEvent={id:string;inviterId:string;inviteeId:string;name:string;role:Role;inviterRole:Role;at:number;isNew:boolean;risk:boolean;failure:'none'|'member'|'voucher'|'both';boundAt?:number}
+export type RegistrationEvent = {
+  id: string
+  user: User
+  at: number
+  isNew: boolean
+  invitation?: Pick<InviteEvent, 'inviterId' | 'inviterRole' | 'boundAt' | 'risk' | 'failure'>
+}
 export type ActivityResult={activityId:string;activityName:string;status:'已计数'|'未命中'|'待核验'|'不计奖'|'优先级排除';reason:string}
 export type InviteRecord=InviteEvent&{status:'有效'|'不计奖'|'待核验';reason:string;version:string;configSnapshot?:Config;activityResults?:ActivityResult[]}
 export type GrantStatus='已发放'|'发放失败'|'待发放'|'已撤回'|'人工处理'|'已失效'
-export type Grant={id:string;key:string;userId:string;kind:'member'|'voucher';source:'邀请奖励'|'购买会员'|'人工补发';eventId:string;activityId?:string;activityName?:string;version:string;status:GrantStatus;reason:string;createdAt:number;issuedAt?:number;amount:number|null;months:number;template?:VoucherTemplate;usage?:VoucherUsageRules;expiresAt?:number;usedAt?:number;lockedUntil?:number;beforeExpiry?:number;memberStart?:number;memberEnd?:number;attempts:number}
+export type Grant={id:string;key:string;userId:string;kind:'member'|'voucher';source:'邀请奖励'|'注册奖励'|'购买会员'|'人工补发';eventId:string;activityId?:string;activityName?:string;version:string;status:GrantStatus;reason:string;createdAt:number;issuedAt?:number;amount:number|null;months:number;template?:VoucherTemplate;usage?:VoucherUsageRules;expiresAt?:number;usedAt?:number;lockedUntil?:number;beforeExpiry?:number;memberStart?:number;memberEnd?:number;attempts:number}
 export type User={id:string;name:string;phone:string;role:Role;memberExpiry:number|null;blocked:boolean}
 export const memberSuspended=(c:Config)=>!c.member.enabled&&c.member.closeMode==='all'
 export const memberInvalidating=(c:Config)=>memberSuspended(c)&&c.member.closedClock==='invalidate'
@@ -84,7 +96,7 @@ export function memberStatus(store:Store,user:User,now:number):string{
 }
 export const availableMemberBenefits=(store:Store,user:User,now:number)=>!user.blocked&&memberStatus(store,user,now)==='有效会员'?store.config.member.benefits.filter(b=>b.enabled):[]
 export type Log={id:string;at:number;operator:string;action:string;target:string;detail:string}
-export type Store={schema:3;config:Config;configId:string;savedAt:Partial<Record<ConfigModule,number>>;users:User[];invites:InviteRecord[];grants:Grant[];progress:Record<string,Progress>;logs:Log[];stock:Record<string,number>;seq:number;memberPause?:{startedAt:number;users:Record<string,number>};memberInvalidatedBefore?:number;memberInvalidations?:Record<string,{at:number;previousExpiry:number|null;restoredAt?:number}>}
+export type Store={schema:3;config:Config;configId:string;savedAt:Partial<Record<ConfigModule,number>>;users:User[];invites:InviteRecord[];registrations?:{id:string;userId:string}[];grants:Grant[];progress:Record<string,Progress>;logs:Log[];stock:Record<string,number>;seq:number;memberPause?:{startedAt:number;users:Record<string,number>};memberInvalidatedBefore?:number;memberInvalidations?:Record<string,{at:number;previousExpiry:number|null;restoredAt?:number}>}
 export function applyConfig(store:Store,next:Config,now:number){
  const invalidate=memberInvalidating(next)&&!memberInvalidating(store.config)
  const pause=memberSuspended(next)&&next.member.closedClock==='pause'
@@ -131,20 +143,34 @@ export function mergeModule(current:Config,edited:Config,module:ConfigModule):Co
 export function newActivity(id='ACT-'+Date.now()):Activity{return {id,name:'',enabled:true,trigger:'invite-register',note:'',period:'permanent',start:'',end:'',inviterRoles:[...activityRoles],inviteeRoles:[...activityRoles],riskPolicy:'hold',rewards:[]}}
 export const activityOrder=(a:Activity,b:Activity)=>(a.priority??100)-(b.priority??100)||a.id.localeCompare(b.id)
 export function activityStatus(a:Activity,now=Date.now()):string{return !a.enabled?'已停用':a.period==='range'&&now<parseChina(a.start)?'未开始':a.period==='range'&&now>=parseChina(a.end)?'已结束':'进行中'}
-export function rewardSummary(r:ActivityReward,c:Config,compact=false){const t=r.kind==='voucher'?c.vouchers.templates.find(t=>t.id===r.templateId):undefined;if(compact)return '满'+r.target+'位新用户，送'+(r.kind==='member'?r.months+'个月会员':(t?voucherBenefit(t):'未关联优惠券')+'优惠券×'+r.quantity)+(r.repeat?'':'（仅一次）');const award=r.kind==='member'?r.months+'个月会员':r.quantity+'张'+(c.vouchers.templates.find(t=>t.id===r.templateId)?.name??'未关联优惠券');return '每累计邀请'+r.target+'人，送'+award+(r.repeat?'':'（仅一次）')}
+export function rewardSummary(r: ActivityReward, c: Config, compact = false, trigger: ActivityTrigger = 'invite-register') {
+  const template = r.kind === 'voucher' ? c.vouchers.templates.find(t => t.id === r.templateId) : undefined
+  const award = r.kind === 'member'
+    ? r.months + '个月会员'
+    : r.quantity + '张' + (template?.name ?? '未关联优惠券')
+  if (trigger === 'first-register') return '首次注册成功即送' + award
+  const suffix = r.repeat ? '' : '（仅一次）'
+  if (!compact) return '每累计邀请' + r.target + '人，送' + award + suffix
+  const compactAward = r.kind === 'member' ? award : (template ? voucherBenefit(template) : '未关联') + '优惠券×' + r.quantity
+  return '满' + r.target + '位新用户，送' + compactAward + suffix
+}
 export function validateActivity(c:Config,a:Activity):Issue[]{
  const errors:Issue[]=[],err=(field:string,message:string)=>errors.push({section:'活动管理',field:(a.name||'活动')+' / '+field,message})
  if(!/^[A-Z0-9_-]{3,40}$/.test(a.id)||c.activities.filter(x=>x.id===a.id).length>1)err('活动编号','编号须唯一，使用3～40位大写字母、数字、下划线或横线')
  if(!a.name.trim())err('活动名称','请填写活动名称')
  if(a.name.length>40)err('活动名称','活动名称不能超过40字')
- if(a.trigger!=='invite-register')err('完成条件','目前支持邀请新用户完成注册')
- if(!a.inviterRoles.length||!a.inviteeRoles.length)err('参与身份','邀请人和新用户均须至少保留一种身份')
- if([...a.inviterRoles,...a.inviteeRoles].some(role=>!activityRoles.includes(role)))err('参与身份','邀请人和新用户身份仅支持家长、老师')
+ if(!Object.hasOwn(activityTriggerLabels,a.trigger))err('完成条件','请选择有效的完成条件')
+ const directRegistration = a.trigger === 'first-register'
+ if(!a.inviteeRoles.length || (!directRegistration && !a.inviterRoles.length))err('参与身份',directRegistration?'新用户须至少选择一种身份':'邀请人和新用户均须至少保留一种身份')
+ const participatingRoles = directRegistration ? a.inviteeRoles : [...a.inviterRoles, ...a.inviteeRoles]
+ if(participatingRoles.some(role=>!activityRoles.includes(role)))err('参与身份','参与身份仅支持家长、老师')
  if(a.period==='range'&&(!Number.isFinite(parseChina(a.start))||!Number.isFinite(parseChina(a.end))||parseChina(a.start)>=parseChina(a.end)))err('活动时间','结束时间须晚于开始时间')
  const enabled=a.rewards.filter(r=>r.enabled)
  if(!enabled.length)err('赠送奖励','请至少选择一种奖励')
+ if(directRegistration && (enabled.length !== 1 || enabled[0].kind !== 'voucher'))err('赠送奖励','首次注册活动须配置一条优惠券奖励')
  if(new Set(a.rewards.map(r=>r.kind)).size!==a.rewards.length)err('赠送奖励','同一活动同一种奖励只设置一条规则')
  for(const r of enabled){
+  if(directRegistration && (r.target !== 1 || r.repeat || r.perUserLimit !== 0))err('达标条件','首次注册每人只触发一次，张数以赠送张数为准')
   if(!integer(r.target,1,100000)||!integer(r.perUserLimit,0))err('达标条件','人数须为1～100000，每人上限须为非负整数')
   if(r.kind==='member'&&!integer(r.months,1,120))err('会员时长','须为1～120个自然月')
   if(r.kind==='voucher'){
@@ -318,7 +344,21 @@ export function diffConfig(before:Config|null,after:Config){
  for(const a of before?.activities??[])if(!after.activities.some(x=>x.id===a.id))diff.push({field:'活动 '+a.id,before:activityDescription(a,before!),after:'已删除（历史记录保留）'})
  return diff
 }
-export function activityDescription(a:Activity,c:Config){return a.name+' / '+(a.archived?'已归档':a.enabled?'启用':'停用')+' / '+(a.period==='permanent'?'长期':a.start+'至'+a.end)+' / 邀请人'+a.inviterRoles.map(r=>roleLabels[r]).join('、')+' / 新用户'+a.inviteeRoles.map(r=>roleLabels[r]).join('、')+' / '+a.rewards.filter(r=>r.enabled).map(r=>rewardSummary(r,c)+'，上限'+(r.perUserLimit||'不限')).join('；')+' / 异常'+a.riskPolicy+' / '+a.note}
+export function activityDescription(a: Activity, c: Config) {
+  const parts = [
+    a.name,
+    a.archived ? '已归档' : a.enabled ? '启用' : '停用',
+    activityTriggerLabels[a.trigger],
+    a.period === 'permanent' ? '长期' : a.start + '至' + a.end,
+    '新用户' + a.inviteeRoles.map(r => roleLabels[r]).join('、'),
+  ]
+  if (a.trigger === 'invite-register') parts.push('邀请人' + a.inviterRoles.map(r => roleLabels[r]).join('、'), '异常' + a.riskPolicy)
+  parts.push(a.rewards.filter(r => r.enabled).map(r => {
+    const summary = rewardSummary(r, c, false, a.trigger)
+    return a.trigger === 'first-register' ? summary : summary + '，上限' + (r.perUserLimit || '不限')
+  }).join('；'), a.note)
+  return parts.join(' / ')
+}
 export function log(store:Store,action:string,target:string,detail:string,operator='运营管理员'){store.logs.unshift({id:'LOG-'+(++store.seq),at:Date.now(),operator,action,target,detail})}
 export function deliver(store:Store,g:Grant,now:number,fail=false){
   if(['已发放','已撤回','已失效'].includes(g.status))return
@@ -384,9 +424,10 @@ export function processInvite(store:Store,e:InviteEvent,c:Config,version:string)
  const record:InviteRecord={...e,status:reason?'不计奖':'有效',reason:reason||'新用户首次有效注册，统一用户去重',version,configSnapshot:clone(c),activityResults:[]};store.invites.unshift(record)
  const grants:Grant[]=[]
  if(reason)return {duplicate:false,record,grants}
- const candidates=c.activities.filter(a=>!matchingReason(e,a)).sort(activityOrder)
+ const invitationActivities = c.activities.filter(a => a.trigger === 'invite-register')
+ const candidates=invitationActivities.filter(a=>!matchingReason(e,a)).sort(activityOrder)
  const selected=c.activitySettings.stacking==='priority'?candidates.slice(0,1):candidates
- for(const a of c.activities){
+ for(const a of invitationActivities){
   const miss=matchingReason(e,a),r:ActivityResult={activityId:a.id,activityName:a.name,status:'未命中',reason:miss}
   if(!miss&&!selected.some(s=>s.id===a.id)){r.status='优先级排除';r.reason='按优先级仅参加活动「'+selected[0]?.name+'」'}
   else if(!miss&&e.risk){r.status=a.riskPolicy==='hold'?'待核验':'不计奖';r.reason=a.riskPolicy==='hold'?'异常邀请待核验，不加进度':'异常邀请拒绝计奖'}
@@ -400,7 +441,53 @@ export function processInvite(store:Store,e:InviteEvent,c:Config,version:string)
 }
 export function auditInvite(store:Store,record:InviteRecord,pass:boolean,reason:string){
  const grants:Grant[]=[],c=record.configSnapshot??store.config
- for(const result of record.activityResults??[]){if(result.status!=='待核验')continue;const a=c.activities.find(a=>a.id===result.activityId);if(pass&&a){applyActivity(store,{...record,risk:false,failure:'none'},c,a,record.version,grants);result.status='已计数';result.reason='核验通过：'+reason}else{result.status='不计奖';result.reason='核验不通过：'+reason}}
+ for(const result of record.activityResults??[]){if(result.status!=='待核验')continue;const a=c.activities.find(a=>a.id===result.activityId&&a.trigger==='invite-register');if(pass&&a){applyActivity(store,{...record,risk:false,failure:'none'},c,a,record.version,grants);result.status='已计数';result.reason='核验通过：'+reason}else{result.status='不计奖';result.reason='核验不通过：'+reason}}
  record.status=record.activityResults?.some(r=>r.status==='已计数')?'有效':'不计奖';record.reason=(pass?'已按原活动快照补计，已计分支不重复处理':'核验不通过，不计奖')+'：'+reason
  return grants
+}
+
+export function processRegistration(store: Store, event: RegistrationEvent, c: Config, version: string) {
+  const { id, user, at } = event
+  const grants: Grant[] = []
+  if (!id.trim() || !user.id.trim() || !Number.isFinite(at) || !event.isNew) return grants
+  const registrations = store.registrations ?? []
+  if (registrations.some(saved => saved.id === id || saved.userId === user.id)) return grants
+  if (store.users.some(saved => saved.id === user.id)) return grants
+  // A historical successful registration cannot be reissued as a new registration.
+  if (store.invites.some(saved => saved.inviteeId === user.id && saved.isNew && saved.id !== id)) return grants
+
+  registrations.push({ id, userId: user.id })
+  store.registrations = registrations
+  if (event.invitation) {
+    processInvite(store, {
+      ...event.invitation, id, inviteeId: user.id, name: user.name, role: user.role, at, isNew: true,
+    }, c, version)
+  }
+  store.users.push(clone(user))
+  if (!activityRoles.includes(user.role)) return grants
+
+  for (const activity of c.activities) {
+    if (activity.trigger !== 'first-register' || activity.archived || activityStatus(activity, at) !== '进行中') continue
+    if (!activity.inviteeRoles.includes(user.role)) continue
+    const reward = activity.rewards.find((item): item is VoucherReward => item.kind === 'voucher' && item.enabled)
+    if (!reward || !integer(reward.quantity, 1, 100)) continue
+    const template = c.vouchers.templates.find(item => item.id === reward.templateId && item.enabled)
+    if (!template) continue
+    const usage = templateUsage(template, c.vouchers as LegacyVoucherUsage)
+    const issuedAt = Date.now()
+    for (let index = 1; index <= reward.quantity; index++) {
+      const grant: Grant = {
+        id: 'GR-' + String(++store.seq).padStart(6, '0'),
+        key: JSON.stringify(['first-register', user.id, activity.id, index]),
+        userId: user.id, kind: 'voucher', source: '注册奖励', eventId: id,
+        activityId: activity.id, activityName: activity.name, version,
+        status: '待发放', reason: '资格已锁定', createdAt: at,
+        amount: template.amount, months: 0, template: clone(template), usage: clone(usage), attempts: 0,
+      }
+      store.grants.unshift(grant)
+      grants.push(grant)
+      deliver(store, grant, issuedAt)
+    }
+  }
+  return grants
 }

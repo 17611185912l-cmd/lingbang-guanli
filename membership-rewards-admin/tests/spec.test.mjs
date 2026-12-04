@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {validateSpec,renderFullMarkdown,renderRequirementsMarkdown,renderCasesMarkdown,renderFullHtml} from '../src/spec/render-documents.mjs'
 const spec=JSON.parse(fs.readFileSync(new URL('../src/spec/prototype-spec.json',import.meta.url),'utf8'))
-test('需求、用例、字段和40个页面场景引用完整且不重复',()=>{
+test('需求、用例、字段和43个页面场景引用完整且不重复',()=>{
  assert.deepEqual(validateSpec(spec),[])
- assert.equal(new Set(Object.keys(spec.topics)).size,40)
+ assert.equal(new Set(Object.keys(spec.topics)).size,43)
  const chapters=['member_list','voucher_list','demand_payment','activity_list','records_assets','records_invites','records_grants','member_settings','plan_create','plan_edit','plan_view','audit','retry','revoke','tools','loading','load_error','no_access','storage_error']
  for(const id of chapters)assert.ok(spec.topics[id],id)
  for(const mode of ['create','copy','edit','view'])for(const type of ['amount','times'])assert.ok(spec.topics['voucher_'+mode+'_'+type])
@@ -22,7 +22,7 @@ test('接入待定事项不能混入界面已实现需求',()=>{
  assert.ok(integration.requirements.length)
  assert.ok(integration.requirements.every(r=>['服务待接入','业务待确认'].includes(r.status)))
  const ids=spec.sections.flatMap(s=>s.requirements.map(r=>r.id)),cases=spec.sections.flatMap(s=>s.cases)
- assert.equal(ids.length,96);assert.equal(cases.length,96)
+ assert.equal(ids.length,101);assert.equal(cases.length,101)
  assert.ok(cases.every(c=>c.preconditions&&c.steps.length&&c.expected.length))
 })
 test('说明导出转义表格和HTML内容，不把输入变为标记或脚本',()=>{

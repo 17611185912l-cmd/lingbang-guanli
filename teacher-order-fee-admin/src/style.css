@@ -1,0 +1,152 @@
+body,
+.fee-admin {
+  min-width: 0;
+}
+
+.fee-guide-entry {
+  position: relative;
+  z-index: 5001;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.fee-guide-entry .el-button + .el-button {
+  margin-left: 0;
+}
+
+.prototype-guide h3 {
+  scroll-margin: 12px;
+}
+
+.order-fee-page .form-body {
+  padding-bottom: 16px;
+}
+
+.order-fee-page .configuration-form .el-input-number {
+  width: 180px;
+}
+
+.order-fee-page .panel-heading {
+  padding-block: 9px;
+}
+
+.order-fee-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.current-fee-rule {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.fee-example {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+
+.fee-example strong {
+  color: var(--el-color-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.order-fee-actions {
+  justify-content: flex-end;
+}
+
+.order-fee-actions > [role="status"] {
+  margin-right: auto;
+}
+
+.review-changes {
+  margin: 0 0 16px;
+}
+
+.review-changes > div {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.review-changes dt {
+  color: #697384;
+}
+
+.review-changes dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1050px) {
+  body.operation-guide-open {
+    --operation-guide-width: 0px;
+  }
+
+  .operation-guide-open .fee-admin {
+    min-width: 0;
+  }
+
+  .prototype-guide {
+    width: min(100%, 420px);
+  }
+}
+
+@media (max-width: 760px) {
+  .fee-admin .sidebar,
+  .fee-admin .topbar-sidebar-toggle {
+    display: none;
+  }
+
+  .fee-admin .workspace {
+    padding: 12px !important;
+  }
+
+  .prototype-guide {
+    width: 100%;
+  }
+
+  .order-fee-page .configuration-form .form-body {
+    padding-inline: 16px;
+  }
+
+  .order-fee-page .el-form-item {
+    display: block;
+  }
+
+  .order-fee-page .el-form-item__label {
+    width: auto !important;
+    justify-content: flex-start;
+    padding: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .fee-admin .topbar .top-right > :is(.prototype-label, .el-avatar) {
+    display: none;
+  }
+
+  .fee-admin .el-breadcrumb {
+    margin-left: 2px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .fee-admin .prototype-label {
+    display: none;
+  }
+
+  .order-fee-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

@@ -40,7 +40,7 @@ function openGuide(tab: GuideTab) {
         <el-sub-menu index="operation">
           <template #title><el-icon><Setting /></el-icon><span>运营中心</span></template>
           <el-menu-item index="global" aria-current="page">
-            <el-icon><Operation /></el-icon><span>全局设置</span>
+            <el-icon><Operation /></el-icon><span>支付设置</span>
           </el-menu-item>
         </el-sub-menu>
       </el-menu>
@@ -58,7 +58,7 @@ function openGuide(tab: GuideTab) {
         </el-tooltip>
         <el-breadcrumb separator="›">
           <el-breadcrumb-item>运营中心</el-breadcrumb-item>
-          <el-breadcrumb-item>全局设置</el-breadcrumb-item>
+          <el-breadcrumb-item>支付设置</el-breadcrumb-item>
         </el-breadcrumb>
         <div class="top-right">
           <div v-if="!guideOpen" class="fee-guide-entry" aria-label="原型说明入口">

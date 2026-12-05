@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import {
-  ElAlert, ElButton, ElDialog, ElDrawer, ElForm, ElFormItem, ElInputNumber,
+  ElAlert, ElButton, ElDialog, ElDrawer, ElForm, ElFormItem, ElInput, ElInputNumber,
   ElMessage, ElRadio, ElRadioGroup, ElSkeleton, ElSpace, ElTable, ElTableColumn, ElTag,
 } from 'element-plus'
 import { Document } from '@element-plus/icons-vue'
@@ -22,7 +22,7 @@ import 'element-plus/theme-chalk/el-tag.css'
 import 'element-plus/theme-chalk/el-table.css'
 import 'element-plus/theme-chalk/el-table-column.css'
 import {
-  formatAmount, isValidAmount, loadFeeStore, modeLabels, ruleText, savedRule, saveFeeStore, teacherTypes,
+  formatAmount, isValidAmount, loadFeeStore, modeLabels, ruleText, savedRule, saveDisplayCopy, saveFeeStore, teacherTypes,
   type FeeDraft, type FeeRule, type FeeStore,
 } from '../data'
 import type { GuideContext } from '../spec/types'
@@ -39,6 +39,12 @@ const saveError = ref('')
 const submitted = ref(false)
 const confirmOpen = ref(false)
 const historyOpen = ref(false)
+const copyDraft = ref('')
+const copyError = ref('')
+const copySaving = ref(false)
+const copyFocused = ref(false)
+const copyChanged = computed(() => !!store.value && copyDraft.value !== store.value.displayCopy)
+const busy = computed(() => saving.value || copySaving.value)
 
 const fixedFeesChanged = computed(() => {
   if (!draft.value || !store.value) return false
@@ -62,6 +68,7 @@ const guideContext = computed<GuideContext>(() => {
   if (error.value) return { topic: 'loadError', detail: error.value }
   if (confirmOpen.value) return { topic: 'save', detail: saveError.value || (saving.value ? '正在保存本次收费设置。' : '核对修改前后规则，返回可继续编辑。') }
   if (historyOpen.value) return { topic: 'history', detail: store.value?.changes.length ? '按最近保存时间倒序显示。' : '当前暂无修改记录。' }
+  if (copyFocused.value) return { topic: 'copy', detail: copyError.value || (copySaving.value ? '正在保存展示文案。' : undefined) }
   return { topic: draft.value?.mode === 'fixed' ? 'fixed' : 'multiplier', detail: temporary.value ? '预览中的配置在当前页面临时保存。' : undefined }
 })
 
@@ -72,6 +79,11 @@ function reset() {
   saveError.value = ''
 }
 
+function resetCopy() {
+  copyDraft.value = store.value?.displayCopy ?? ''
+  copyError.value = ''
+}
+
 async function load() {
   loading.value = true
   error.value = ''
@@ -80,6 +92,7 @@ async function load() {
     store.value = snapshot.store
     temporary.value = snapshot.temporary
     reset()
+    resetCopy()
   } catch {
     error.value = '读取收费设置失败，请重试。'
   } finally {
@@ -88,8 +101,8 @@ async function load() {
 }
 
 function refresh() {
-  if (loading.value || saving.value) return
-  if (dirty.value) {
+  if (loading.value || busy.value) return
+  if (dirty.value || copyChanged.value) {
     ElMessage.info('请先保存或取消当前修改。')
     return
   }
@@ -97,7 +110,7 @@ function refresh() {
 }
 
 function review() {
-  if (!draft.value || !store.value || !changed.value || saving.value || confirmOpen.value) return
+  if (!draft.value || !store.value || !changed.value || busy.value || confirmOpen.value) return
   submitted.value = true
   try {
     const next = savedRule(draft.value, store.value.current)
@@ -110,7 +123,7 @@ function review() {
 }
 
 async function save() {
-  if (saving.value || !store.value || !pending.value) return
+  if (busy.value || !store.value || !pending.value) return
   saving.value = true
   saveError.value = ''
   try {
@@ -124,6 +137,23 @@ async function save() {
     saveError.value = cause instanceof Error ? cause.message : '保存失败，请重试。'
   } finally {
     saving.value = false
+  }
+}
+
+async function saveCopy() {
+  if (!store.value || !copyChanged.value || busy.value) return
+  copySaving.value = true
+  copyError.value = ''
+  try {
+    const snapshot = await saveDisplayCopy(store.value, copyDraft.value)
+    store.value = snapshot.store
+    temporary.value = snapshot.temporary
+    resetCopy()
+    ElMessage.success(snapshot.temporary ? '展示文案已临时保存。' : '展示文案已保存。')
+  } catch (cause) {
+    copyError.value = cause instanceof Error ? cause.message : '保存失败，请重试。'
+  } finally {
+    copySaving.value = false
   }
 }
 
@@ -145,7 +175,7 @@ defineExpose({ refresh, guideContext })
     <template v-else-if="store && draft">
       <el-alert v-if="temporary" title="当前预览仅临时保存，浏览器刷新后恢复默认设置。"
         type="info" :closable="false" show-icon class="mb16" />
-      <el-form label-width="138px" class="configuration-form" novalidate @submit.prevent="review">
+      <el-form label-width="138px" class="configuration-form" novalidate @submit.prevent="review" @focusin="copyFocused = false">
         <section class="panel" aria-labelledby="fee-heading">
           <div class="panel-heading">
             <div class="order-fee-heading">
@@ -211,7 +241,26 @@ defineExpose({ refresh, guideContext })
           <span v-if="dirty" role="status">有未保存的修改</span>
           <el-space>
             <el-button :disabled="!dirty || saving" @click="reset">取消修改</el-button>
-            <el-button type="primary" :disabled="!changed" :loading="saving" @click="review">保存</el-button>
+            <el-button type="primary" :disabled="!changed || copySaving" :loading="saving" @click="review">保存</el-button>
+          </el-space>
+        </div>
+      </el-form>
+
+      <el-form label-width="138px" class="configuration-form display-copy-form" novalidate
+        @submit.prevent="saveCopy" @focusin="copyFocused = true">
+        <section class="panel" aria-labelledby="display-copy-heading">
+          <div class="panel-heading"><h2 id="display-copy-heading">文案设置</h2></div>
+          <div class="form-body">
+            <el-form-item label="小程序展示文案" :error="copyError">
+              <el-input v-model="copyDraft" type="textarea" :rows="3" aria-label="小程序展示文案"
+                placeholder="请输入小程序展示文案" :disabled="copySaving" @input="copyError = ''" />
+            </el-form-item>
+          </div>
+        </section>
+        <div class="save-bar order-fee-actions">
+          <el-space>
+            <el-button :disabled="!copyChanged || copySaving" @click="resetCopy">取消修改</el-button>
+            <el-button type="primary" :disabled="!copyChanged || saving" :loading="copySaving" @click="saveCopy">保存文案</el-button>
           </el-space>
         </div>
       </el-form>

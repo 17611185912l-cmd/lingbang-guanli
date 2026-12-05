@@ -65,6 +65,14 @@ body,
   margin-right: auto;
 }
 
+.display-copy-form {
+  margin-top: 16px;
+}
+
+.display-copy-form .el-textarea {
+  width: min(100%, 560px);
+}
+
 .review-changes {
   margin: 0 0 16px;
 }

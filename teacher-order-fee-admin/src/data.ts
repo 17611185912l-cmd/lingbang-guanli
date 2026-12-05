@@ -21,11 +21,16 @@ export type FeeDraft = {
 export type FeeStore = {
   current: FeeRule
   changes: { before: FeeRule; after: FeeRule; at: string }[]
+  displayCopy: string
 }
 
 type FeeSnapshot = { store: FeeStore; temporary: boolean }
 
 const storageKey = 'lingbang.teacher-order-fee.prototype.v1'
+const defaultDisplayCopy = [
+  '1.人工排课费标准为1个小时的课时费；',
+  '2.若授课对接失败，您可在【订单】页面申请退款。',
+].join('\n')
 let temporaryStore: FeeStore | undefined
 let storageBlocked = false
 
@@ -55,7 +60,7 @@ export function savedRule(draft: FeeDraft, current: FeeRule): FeeRule {
 const delay = () => new Promise<void>(resolve => window.setTimeout(resolve, 180))
 
 function defaultFeeStore(): FeeStore {
-  return { current: { mode: 'multiplier', multiplier: 3, fixedFees: { student: 200, professional: 360 } }, changes: [] }
+  return { current: { mode: 'multiplier', multiplier: 3, fixedFees: { student: 200, professional: 360 } }, changes: [], displayCopy: defaultDisplayCopy }
 }
 
 function useTemporaryStorage(cause: unknown) {
@@ -68,7 +73,9 @@ function readFeeStore(): { store: FeeStore; storage: Storage | null } {
     try {
       const storage = window.localStorage
       const serialized = storage.getItem(storageKey)
-      return { storage, store: serialized ? JSON.parse(serialized) as FeeStore : defaultFeeStore() }
+      if (!serialized) return { storage, store: defaultFeeStore() }
+      const saved = JSON.parse(serialized) as Omit<FeeStore, 'displayCopy'> & { displayCopy?: string }
+      return { storage, store: { ...saved, displayCopy: saved.displayCopy ?? defaultDisplayCopy } }
     } catch (cause) {
       useTemporaryStorage(cause)
     }
@@ -82,16 +89,13 @@ export async function loadFeeStore(): Promise<FeeSnapshot> {
   return { store, temporary: storage === null }
 }
 
-export async function saveFeeStore(before: FeeStore, next: FeeRule): Promise<FeeSnapshot> {
+async function updateFeeStore(before: FeeStore, update: (current: FeeStore) => FeeStore): Promise<FeeSnapshot> {
   await delay()
   const { store: current, storage } = readFeeStore()
   if (JSON.stringify(current) !== JSON.stringify(before)) {
     throw new Error('当前配置已更新。请返回并取消当前修改，刷新后重新编辑。')
   }
-  const updated = {
-    current: next,
-    changes: [{ before: current.current, after: next, at: new Date().toISOString() }, ...current.changes],
-  }
+  const updated = update(current)
   if (storage) {
     try {
       storage.setItem(storageKey, JSON.stringify(updated))
@@ -102,4 +106,16 @@ export async function saveFeeStore(before: FeeStore, next: FeeRule): Promise<Fee
   }
   temporaryStore = updated
   return { store: updated, temporary: true }
+}
+
+export function saveFeeStore(before: FeeStore, next: FeeRule): Promise<FeeSnapshot> {
+  return updateFeeStore(before, current => ({
+    ...current,
+    current: next,
+    changes: [{ before: current.current, after: next, at: new Date().toISOString() }, ...current.changes],
+  }))
+}
+
+export function saveDisplayCopy(before: FeeStore, displayCopy: string): Promise<FeeSnapshot> {
+  return updateFeeStore(before, current => ({ ...current, displayCopy }))
 }

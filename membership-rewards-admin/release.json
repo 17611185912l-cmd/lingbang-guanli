@@ -1,6 +1,6 @@
 {
   "module": "运营中心：会员、优惠券、需求支付、活动与运营记录",
-  "releaseDate": "2026-12-04",
+  "releaseDate": "2026-12-08",
   "branch": "codex/operations-center-20261122",
   "previewPath": "会员与邀请奖励配置.html",
   "spec": "membership-rewards-admin/src/spec/prototype-spec.json",
@@ -12,17 +12,17 @@
     "uiContexts": 43
   },
   "files": {
-    "membership-rewards-admin/README.md": "0ae90f2c2b4a86a9976398f5f22a2032afd49c45731c081a2adb6c3456a5a292",
-    "membership-rewards-admin/docs/原型开发与测试说明.html": "59ca8c785746b97964b56a5a939f547d195b68da7e5df6df81890832102ef91b",
-    "membership-rewards-admin/docs/原型开发与测试说明.md": "1d2e7e9367b6025d45cdf66c8a1ca57857a22f9b94cbc84881f921b2481ff275",
-    "membership-rewards-admin/docs/测试用例基线.md": "2c819f5a55357370ece736a0d028158c6d88e7a09238b745df353beecaadaf5d",
-    "membership-rewards-admin/docs/需求列表.md": "eaf66319bb2f0f23d2b8821167265f44e97fd9fdea982de7937eff594ef24b0d",
+    "membership-rewards-admin/README.md": "ebe784c8cedaf4a8a47232971e8b84a394498eb4f0e66376a4fc51c1c0fee04f",
+    "membership-rewards-admin/docs/原型开发与测试说明.html": "7d9f90fd4d817d425d6b231ed1033b3af4bd77cd4ed5be08d0b1120346ee61cd",
+    "membership-rewards-admin/docs/原型开发与测试说明.md": "8946191c05149802921ab3feea5ce0917e1d998489a165aae6b88c87750b6099",
+    "membership-rewards-admin/docs/测试用例基线.md": "8d08326ea55220a7f71a6968046dbfc47b3c5533fb3bb9c642b7519151dc5c67",
+    "membership-rewards-admin/docs/需求列表.md": "0b5ba2d0704f768e7c3644252ba3ed728c6876303a29d1681203c422a7a1b2f2",
     "membership-rewards-admin/index.html": "395df94fde31e3260e053b338ee45de055b245b0165d7bb36c764f78b119a36a",
     "membership-rewards-admin/logic-closure-audit.md": "3688ca2c7d2134c5f4ccf1e39be53427565d6bfbc09bba411477edfa44217e07",
     "membership-rewards-admin/package.json": "b9f7630057b9ff89cf565369c10346dbe0da88c9bd32e6f3b13d34147d853b31",
     "membership-rewards-admin/scripts/build-docs.mjs": "218b02cb309a1a00aedeb8775e0fe69624e9f716ac93f8adad151066a3b21f2e",
     "membership-rewards-admin/scripts/build-offline.mjs": "dc171328e5ce000ee25133b3e5c4d7178c5718adc660ac82c714be7c27a44342",
-    "membership-rewards-admin/src/app.vue": "b70d105a05108e463c922b890480c780019b0b5b397ebdcefd14534beee2125b",
+    "membership-rewards-admin/src/app.vue": "956da5e281de887d24ab9fb12ce4d37fb1354fad6d79c8b0beee412deae93be8",
     "membership-rewards-admin/src/assets/benefit-directed.svg": "c775385c3f3e15497e518d8fa2ac976b8685ad73ca45fc50e5beaaa4d4fa3629",
     "membership-rewards-admin/src/assets/benefit-support.svg": "8597d265b9922bfcad5884b4acb414e2754c8a08f727e5d8eee355da0d6e1979",
     "membership-rewards-admin/src/assets/logo.svg": "06c678c275382874313cadbfec83de205696016f5837fb3293f19841fee04ef4",
@@ -31,7 +31,7 @@
     "membership-rewards-admin/src/components/benefit-editor.vue": "844bbc1e1963c226843507fa6ee68a00da233c0063aaef4c00a121ec4409fdf4",
     "membership-rewards-admin/src/components/benefit-icon-input.vue": "18c69b56b4d2b3be960167e6cb63e76d709b1283ec43a00f80965dfc3f9709f9",
     "membership-rewards-admin/src/components/config-list.vue": "ac68e2dbd17684da6ab23a6c294e7cf0b0cc34d69a71757b376e27967f2db825",
-    "membership-rewards-admin/src/components/config-panel.vue": "c1fe62bba88ae9002d13a646a5295be3a82f66c8a5401f39edfcdeb3ef50a605",
+    "membership-rewards-admin/src/components/config-panel.vue": "9c61a2913d4757e9c3ca80093123dc48b635aebe1e66dcd383e37dde8b4eff63",
     "membership-rewards-admin/src/components/demand-payment-config.vue": "0e77446ca3e72fe68618beed803057e5d9934bc2a48e6ad0110d958dc6ac95d5",
     "membership-rewards-admin/src/components/item-editor.vue": "9232038b665474adbf42f53e9f983b775221c4845f7e04900f0b17b9177eb5e6",
     "membership-rewards-admin/src/components/prototype-guide.vue": "515f0ea136e83f717d570d17bd4234f928d891a894019c6006ca15da83e640ef",
@@ -44,7 +44,7 @@
     "membership-rewards-admin/src/persistence.ts": "8f7828ac58db9675a1a312936d44419b1866ad43b9a8db68084acee4776a0fec",
     "membership-rewards-admin/src/spec/guide-context.ts": "eb1b78cc23b7e3531dc186aa8e2e07e7e273f0886afee4f50ba765109e6289b7",
     "membership-rewards-admin/src/spec/guide.css": "32af1bfc403af14c46d6234e507edc513de5a94b6fcfcd8db26fb32b7c60de75",
-    "membership-rewards-admin/src/spec/prototype-spec.json": "e17998d6ebd6005d41003a1529c20c5ff8179e7c728cb78bdfd8cb519e284ecb",
+    "membership-rewards-admin/src/spec/prototype-spec.json": "4f97db95e367dcaac26dfcdc540ab53c47ade328adab9672bdc92d4f279d2b9a",
     "membership-rewards-admin/src/spec/render-documents.d.mts": "2c958b6120ecbae7ae838e956c312fbb492d3d96194b3f77ad5399af40f876de",
     "membership-rewards-admin/src/spec/render-documents.mjs": "192b0cfd5ed3c800a72dc2588576563f1ef972770d190d8119624e81ffbd439a",
     "membership-rewards-admin/src/spec/types.ts": "b6567f6bb3195af6d1e55d10f8756deac17befb420ea88d2731010564b92df77",
@@ -55,9 +55,9 @@
     "membership-rewards-admin/tests/spec.test.mjs": "b94ee42a5976419d5a669452ce9c83c15c298018a38c8eeca4411d797ae67718",
     "membership-rewards-admin/tsconfig.json": "07813b54666ad5e985b76941f03fa0e44fb17a8040c0e55c42d8a91f11485111",
     "membership-rewards-admin/vite.config.ts": "b003881386c0db6d785ef074a9c9a32a0fc2ba320908f11ed3b05213a0b2500e",
-    "会员与邀请奖励配置.html": "08188513518ada8f5e8fc0c14c1379581500ebed3f6cc5716d0504543913cd8e",
+    "会员与邀请奖励配置.html": "9835913a0833e807132567a2d6d47ffdc1771d6c19045652cac24c4fe286828a",
     "membership-rewards-admin/.gitignore": "09b2a6bf55d5012ed128fa05eea21be353dc774d20b2ea06b1512970165a5f11",
     "membership-rewards-admin/tests/registration.test.mjs": "522d93be229c573f99f58b3e8c9e41839ea0053b4f12afc42735bf83a6201f64"
   },
-  "baseCommit": "012c494169ac12ce8b7012f4baeaad49848218e3"
+  "baseCommit": "1d89b903810bdf66a3755b2ad778aced6ab4277a"
 }

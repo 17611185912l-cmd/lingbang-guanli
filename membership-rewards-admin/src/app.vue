@@ -29,7 +29,17 @@ const guideOpen=ref(false),confirmationGuide=ref<GuideContext|null>(null)
 const pageTopics:Record<string,GuideTopic>={member:'member_list',voucher:'voucher_list','demand-payment':'demand_payment',activities:'activity_list',records:'records_assets'}
 const {context:guideContext,bus:guideBus}=providePageGuide(()=>({topic:!canRead.value?'no_access':loading.value?'loading':loadError.value?'load_error':storageRecoveryRequired?'storage_error':pageTopics[page.value],detail:canRead.value?(canEdit.value?'当前角色：运营管理员':'当前角色：只读运营'):'当前角色无访问权限',priority:!toolsOpen.value&&(!canRead.value||loading.value||loadError.value||storageRecoveryRequired)?60:0}))
 usePageGuide(()=>confirmationGuide.value,guideBus)
-usePageGuide(()=>configOpen.value?{topic:'member_settings',priority:20,detail:'当前为'+(canEdit.value?'编辑':'查看')+'；关闭范围：'+memberCloseModeLabels[configEditor.value.member.closeMode]+'；有效期：'+memberClosedClockLabels[configEditor.value.member.closedClock]+'；权益'+configEditor.value.member.benefits.length+'/5'}:null,guideBus)
+usePageGuide(() => {
+  if (!configOpen.value) return null
+  const member = configEditor.value.member
+  const details = [canEdit.value ? '当前为编辑' : '当前为查看', '会员开关：' + (member.enabled ? '开启' : '关闭')]
+  if (!member.enabled) {
+    details.push('关闭范围：' + memberCloseModeLabels[member.closeMode])
+    if (member.closeMode === 'all') details.push('有效期：' + memberClosedClockLabels[member.closedClock])
+  }
+  details.push('权益 ' + member.benefits.length + '/5')
+  return { topic: 'member_settings', priority: 20, detail: details.join('；') }
+}, guideBus)
 const planOpen=ref(false),editKind=ref<'plan'|'template'>('plan'),selectedPlan=ref<Plan|null>(null),selectedTemplate=ref<VoucherTemplate|null>(null)
 function persistMutation(mutate:(next:Store)=>Store|void,reset=false){
  const saved=transactStore(store.value,mutate,localStorage,storageKey,storageToken,storageRecoveryRequired&&!reset)

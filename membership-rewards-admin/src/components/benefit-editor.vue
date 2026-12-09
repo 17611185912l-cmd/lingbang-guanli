@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListTimeColumns from './list-time-columns.vue'
 import {ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {Plus} from '@element-plus/icons-vue'
@@ -36,6 +37,7 @@ async function removeBenefit(benefit:Benefit){
    <el-table-column label="图标" width="180"><template #default="{row}"><benefit-icon-input v-model="row.icon" :code="row.code" :name="row.name||'新增权益'" :disabled="disabled" @busy="value=>setIconBusy(row.code,value)"/></template></el-table-column>
    <el-table-column label="名称 / 用户端说明" min-width="270"><template #default="{row}"><el-input v-model="row.name" :aria-label="row.code+'权益名称'" placeholder="请输入权益名称" maxlength="20"/><el-input v-model="row.description" :aria-label="row.code+'权益说明'" placeholder="请输入用户端说明" maxlength="80" class="mt8"/></template></el-table-column>
    <el-table-column label="开放权益" width="100" align="center"><template #default="{row}"><el-switch v-model="row.enabled" :aria-label="(row.name||'新增权益')+'权益开关'"/></template></el-table-column>
+   <list-time-columns/>
    <el-table-column label="操作" width="75" align="center"><template #default="{row}"><el-button v-if="!builtInNames[row.code]" type="danger" link :aria-label="'删除'+(row.name||'新增权益')" :disabled="disabled||readingIcons.size>0" @click="removeBenefit(row)">删除</el-button><span v-else class="muted">—</span></template></el-table-column>
   </el-table>
   <p class="benefit-icon-hint">图标支持 PNG、JPG、WebP，单张不超过 500 KB，建议 96 × 96 px。</p>

@@ -1,17 +1,18 @@
 <script setup lang="ts">
+import ListTimeColumns from './list-time-columns.vue'
 import {computed,reactive,ref,watch} from 'vue'
 import {Search,Refresh,Plus,Setting,FullScreen} from '@element-plus/icons-vue'
-import {money,voucherBenefit,voucherTypeLabels,voucherUsageSummary,voucherThresholdSummary,voucherRefundLabels,type Config,type Plan,type VoucherTemplate} from '../model'
+import {money,voucherBenefit,voucherTypeLabels,voucherUsageSummary,voucherThresholdSummary,voucherRefundLabels,type RecordTimes,type Config,type Plan,type VoucherTemplate} from '../model'
 const props=defineProps<{config:Config;section:'member'|'voucher';readonly:boolean;fullscreen:boolean;stock:Record<string,number>}>()
 const emit=defineEmits<{plan:[plan:Plan|null];template:[template:VoucherTemplate|null];copy:[template:VoucherTemplate];settings:[];refresh:[];fullscreen:[]}>()
 const filters=reactive({query:'',status:''}),applied=ref({...filters}),page=ref(1),size=ref(20),showSearch=ref(true)
 const isMember=computed(()=>props.section==='member'),isVoucher=computed(()=>props.section==='voucher')
 const title=computed(()=>isMember.value?'会员方案列表':'优惠券模板列表')
-type ListRow={id:string;name:string;period?:string;enabled:boolean;amount:string;rule?:string;limit?:string;plan?:Plan;template?:VoucherTemplate}
+type ListRow=RecordTimes & {id:string;name:string;period?:string;enabled:boolean;amount:string;rule?:string;limit?:string;plan?:Plan;template?:VoucherTemplate}
 const all=computed<ListRow[]>(()=>{
  const c=props.config
- if(isMember.value)return c.member.plans.map(p=>({id:p.id,name:p.name,period:p.months+'个自然月',enabled:p.enabled,amount:'¥'+money(p.price),plan:p}))
- return c.vouchers.templates.map(t=>({id:t.id,name:t.name,enabled:t.enabled,amount:voucherBenefit(t),rule:t.validity==='relative'?'到账起 '+t.days+' 天':t.fixedStart+' 至 '+t.fixedEnd,limit:t.totalLimit?t.totalLimit+'张':'不限',template:t}))
+ if(isMember.value)return c.member.plans.map(p=>({id:p.id,name:p.name,period:p.months+'个自然月',enabled:p.enabled,amount:'¥'+money(p.price),createdAt:p.createdAt,updatedAt:p.updatedAt,plan:p}))
+ return c.vouchers.templates.map(t=>({id:t.id,name:t.name,enabled:t.enabled,amount:voucherBenefit(t),rule:t.validity==='relative'?'到账起 '+t.days+' 天':t.fixedStart+' 至 '+t.fixedEnd,limit:t.totalLimit?t.totalLimit+'张':'不限',createdAt:t.createdAt,updatedAt:t.updatedAt,template:t}))
 })
 const filtered=computed(()=>all.value.filter(r=>(!applied.value.query||(r.name+r.id).includes(applied.value.query))&&(!applied.value.status||String(r.enabled)===applied.value.status)))
 const rows=computed(()=>filtered.value.slice((page.value-1)*size.value,page.value*size.value))
@@ -35,6 +36,7 @@ watch(()=>filtered.value.length,()=>{page.value=Math.min(page.value,Math.max(1,M
     <el-table-column v-if="isVoucher" label="用券规则" min-width="220"><template #default="{row}"><el-tooltip :content="voucherUsageSummary(row.template.usage,row.template.type)" placement="top"><div>{{row.template.type==='times'?'每张抵用1次 · 不限金额':voucherThresholdSummary(row.template.usage)}}<div class="subline">{{row.template.type==='times'?'每次使用1张':'每单最多 '+row.template.usage.maxPerOrder+' 张'}} · {{row.template.usage.withPromotion?'优惠可同享':'优惠不同享'}}</div><div class="subline" :class="{'error-text':!row.template.usage.refund}">{{voucherRefundLabels[row.template.usage.refund as keyof typeof voucherRefundLabels]}}{{row.template.usage.refund==='extend'?'（'+row.template.usage.refundExtendDays+'天）':''}}</div></div></el-tooltip></template></el-table-column>
     <el-table-column v-if="isVoucher" label="累计已发 / 上限" min-width="115"><template #default="{row}">{{stock[row.id]??0}} / {{row.limit}}</template></el-table-column>
     <el-table-column label="状态" :width="isMember?105:75" align="center"><template #default="{row}"><el-tag :type="row.enabled?'success':'info'">{{row.enabled?(isMember?'上架':'启用'):(isMember?'下架':'停用')}}</el-tag></template></el-table-column>
+    <list-time-columns/>
     <el-table-column label="操作" :width="isVoucher?110:90" fixed="right" align="center"><template #default="{row}"><el-button type="primary" link @click="row.plan?emit('plan',row.plan):emit('template',row.template)">{{readonly?'查看':'编辑'}}</el-button><el-button v-if="row.template" type="primary" link :disabled="readonly" @click="emit('copy',row.template)">复制</el-button></template></el-table-column>
    </el-table>
    <div class="pagination"><el-pagination v-model:current-page="page" v-model:page-size="size" :page-sizes="[10,20,50]" :total="filtered.length" layout="total, sizes, prev, pager, next" @size-change="page=1"/></div>

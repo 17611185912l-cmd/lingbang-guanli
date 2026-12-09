@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {transactStore,StoreConflict,StoreRecoveryRequired} from '../.test-build/persistence.js'
-import {clone,deliver} from '../.test-build/model.js'
+import {clone,deliver,migrateStore,stamp} from '../.test-build/model.js'
+import {seedStore} from '../.test-build/data.js'
 const initial=()=>({schema:3,config:{member:{enabled:true,closeMode:'purchase-only',closedClock:'continue'}},configId:'V1',users:[{id:'U',memberExpiry:null,blocked:false}],grants:[{id:'G',kind:'member',userId:'U',months:1,status:'发放失败',createdAt:1,attempts:1}],stock:{},logs:[],seq:1})
 const memoryStorage=(token)=>({token,getItem(){return this.token},setItem(key,value){this.token=value}})
 test('奖励重试写入失败保持原资产，重试成功后只到账一次',()=>{
@@ -46,4 +47,32 @@ test('恢复读取前不能以演示快照覆盖原数据，明确重置仍须�
  const reset=transactStore(before,()=>initial(),storage,'test',source)
  assert.deepEqual(JSON.parse(storage.token),reset.store)
  assert.throws(()=>transactStore(before,()=>initial(),storage,'test',source),StoreConflict)
+})
+
+test('列表时间随实际写入保存，复制重新计时，旧记录缺少的创建时间保留为空', t => {
+ const before = seedStore()
+ const [original, legacy] = before.config.member.plans
+ delete legacy.createdAt
+ delete legacy.updatedAt
+ const token = JSON.stringify(before)
+ const storage = memoryStorage(token)
+ const at = Date.UTC(2026, 11, 9, 7, 4, 5)
+ t.mock.method(Date, 'now', () => at)
+ const saved = transactStore(before, next => {
+  next.config.member.plans[1].name = '编辑旧方案'
+  next.config.member.plans.push({ ...next.config.member.plans[0], id: 'SKU-COPY' })
+  next.grants[0].reason = '更正发放说明'
+ }, storage, 'test', token)
+
+ const restored = migrateStore(JSON.parse(saved.token)).store
+ const [unchanged, edited, copy] = restored.config.member.plans
+ assert.deepEqual(unchanged, original)
+ assert.equal(edited.createdAt, undefined)
+ assert.equal(edited.updatedAt, at)
+ assert.equal(copy.createdAt, at)
+ assert.equal(copy.updatedAt, at)
+ assert.equal(stamp(copy.updatedAt), '2026-12-09 15:04:05')
+ assert.equal(restored.grants[0].createdAt, before.grants[0].createdAt)
+ assert.equal(restored.grants[0].updatedAt, at)
+ assert.deepEqual(restored.invites, before.invites)
 })

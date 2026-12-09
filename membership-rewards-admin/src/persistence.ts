@@ -1,4 +1,5 @@
 import {clone,type Store} from './model.js'
+import {updateStoreRecordTimes} from './record-times.js'
 export type StoreStorage={getItem:(key:string)=>string|null;setItem:(key:string,value:string)=>void}
 export class StoreConflict extends Error{
  constructor(){super('其他标签页已更新数据，请刷新后重新核对并提交；本次修改未保存。')}
@@ -12,6 +13,7 @@ export function transactStore(current:Store,mutate:(next:Store)=>Store|void,stor
  if(storage.getItem(key)!==expected)throw new StoreConflict()
  const draft=clone(current)
  const next=mutate(draft)??draft
+ if(next===draft)updateStoreRecordTimes(current,next,Date.now())
  const token=JSON.stringify(next)
  storage.setItem(key,token)
  return {store:next,token}

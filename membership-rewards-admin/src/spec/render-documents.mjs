@@ -28,8 +28,12 @@ export function validateSpec(spec){
 function header(spec,title){return '# '+title+'\n\n更新：'+spec.updated+'；规范版本：'+spec.version+'。\n\n'+spec.intro+'\n\n状态说明：界面已实现＝可在原型操作；模型已实现＝业务函数及测试覆盖，未必有真实事件入口；服务待接入＝开发联调要求；业务待确认＝不可擅自当作已确定规则。\n'}
 export function renderRequirementsMarkdown(spec){
  let md=header(spec,'运营中心需求列表')
- const rows=spec.sections.flatMap(s=>s.requirements.map(r=>[r.id,s.moduleName,s.title,r.title,r.status,r.description,r.caseIds.join('、')]))
- md+='\n共'+rows.length+'项需求。可按编号关联完整开发说明和测试用例基线。\n'+table(['需求编号','模块','页面／场景','需求名称','实现范围','规则摘要','关联用例'],rows)
+ const formatter = new Intl.DateTimeFormat('sv-SE', {
+   timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium',
+ })
+ const formatTime = value => Number.isFinite(value) ? formatter.format(value) : '—'
+ const rows=spec.sections.flatMap(s=>s.requirements.map(r=>[r.id,s.moduleName,s.title,r.title,r.status,r.description,r.caseIds.join('、'),formatTime(r.createdAt),formatTime(r.updatedAt)]))
+ md+='\n共'+rows.length+'项需求。可按编号关联完整开发说明和测试用例基线。时间使用北京时间。\n'+table(['需求编号','模块','页面／场景','需求名称','实现范围','规则摘要','关联用例','创建时间','修改时间'],rows)
  for(const s of spec.sections){md+='\n## '+s.title+'\n';for(const r of s.requirements)md+='\n### '+r.id+' '+r.title+'\n\n状态：'+r.status+'。\n\n'+r.description+'\n\n验收标准：\n\n'+r.acceptance.map(a=>'- '+a).join('\n')+'\n\n关联用例：'+r.caseIds.join('、')+'。\n'}
  return md
 }

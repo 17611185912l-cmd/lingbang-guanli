@@ -1,7 +1,7 @@
 {
   "title": "运营中心原型开发与测试说明",
-  "version": "20261208-member-settings-1",
-  "updated": "2026-12-08",
+  "version": "20261209-list-timestamps-1",
+  "updated": "2026-12-09",
   "intro": "以当前可交互原型为功能基线。需求编号、界面场景、字段、动作、状态、数据处理和验收用例一一关联；区分界面已实现、模型规则已实现、服务接入要求与业务待确认。页面说明与独立文档由同一份规范生成。",
   "sections": [
     {
@@ -23,7 +23,9 @@
           ],
           "caseIds": [
             "TC-NAVIGATION-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-NAVIGATION-02",
@@ -37,7 +39,9 @@
           ],
           "caseIds": [
             "TC-NAVIGATION-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -139,7 +143,9 @@
           ],
           "caseIds": [
             "TC-LISTS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-LISTS-02",
@@ -153,7 +159,26 @@
           ],
           "caseIds": [
             "TC-LISTS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
+        },
+        {
+          "id": "REQ-LISTS-03",
+          "title": "列表创建时间与修改时间",
+          "status": "界面已实现",
+          "description": "所有列表及详情内表格显示创建时间和修改时间，按北京时间精确到秒。日期字段只读。",
+          "acceptance": [
+            "所有列表均有创建时间和修改时间，按北京时间显示为 YYYY-MM-DD HH:mm:ss",
+            "首次保存记录创建时间和修改时间。后续只有记录内容变化才更新修改时间。复制保存使用新记录的时间。",
+            "已保存记录的时间在取消编辑、查阅和刷新后保持原值。历史缺失时间显示为 —。",
+            "运营记录的 CSV 导出包含两列，邀请注册时间和会员到期时间按各自含义展示"
+          ],
+          "caseIds": [
+            "TC-LISTS-03"
+          ],
+          "createdAt": 1796798934373,
+          "updatedAt": 1796803001192
         }
       ],
       "actions": [
@@ -220,7 +245,11 @@
       ],
       "rules": [
         "搜索字段不等于全字段全文检索，具体匹配字段以各模块说明为准。",
-        "空态保留筛选和重置入口；有权限但没有匹配数据与没有访问权限分别展示。"
+        "空态保留筛选和重置入口；有权限但没有匹配数据与没有访问权限分别展示。",
+        "邀请明细及逐活动判定缺少单独的创建时间时，使用已有的注册事件时间。其他缺失且无来源的时间显示为 —。",
+        "会员到期、活动时间和券有效期是业务时间。由时钟导致的状态显示变化不计入修改时间。",
+        "需求的创建时间以最早可核验的规范版本收录时间为准，修改时间以需求内容最近一次变更为准。",
+        "运营记录以本机成功写入的时间作为修改时间。重试发放、撤回和核验只更新实际变更的记录。写入失败或未提交的草稿不更新已保存时间。"
       ],
       "cases": [
         {
@@ -258,6 +287,27 @@
             "总数是筛选后总数",
             "不会停在不存在的空白页"
           ]
+        },
+        {
+          "id": "TC-LISTS-03",
+          "title": "列表创建时间与修改时间",
+          "status": "界面已实现",
+          "requirementIds": [
+            "REQ-LISTS-03"
+          ],
+          "preconditions": "在隔离预览环境使用运营管理员，并准备一条旧记录和一条可编辑记录。",
+          "steps": [
+            "检查各业务列表、详情内表格及需求列表的时间表头和格式",
+            "在优惠券或活动列表新增一条配置并保存，至少间隔 1 秒后修改保存，再复制另存一条记录",
+            "先无改动保存，再取消一次编辑并刷新，核对已保存记录和缺少时间的旧记录",
+            "分别导出用户资产、邀请明细、奖励发放，核对创建时间和修改时间"
+          ],
+          "expected": [
+            "所有列表均有创建时间和修改时间，按北京时间显示为 YYYY-MM-DD HH:mm:ss",
+            "首次保存记录创建时间和修改时间。后续只有记录内容变化才更新修改时间。复制保存使用新记录的时间。",
+            "已保存记录的时间在取消编辑、查阅和刷新后保持原值。历史缺失时间显示为 —。",
+            "运营记录的 CSV 导出包含两列，邀请注册时间和会员到期时间按各自含义展示"
+          ]
         }
       ]
     },
@@ -280,7 +330,9 @@
           ],
           "caseIds": [
             "TC-SAVE-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-SAVE-02",
@@ -294,7 +346,9 @@
           ],
           "caseIds": [
             "TC-SAVE-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-SAVE-03",
@@ -308,7 +362,9 @@
           ],
           "caseIds": [
             "TC-SAVE-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-SAVE-04",
@@ -322,7 +378,9 @@
           ],
           "caseIds": [
             "TC-SAVE-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-SAVE-05",
@@ -336,7 +394,9 @@
           ],
           "caseIds": [
             "TC-SAVE-05"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-SAVE-06",
@@ -350,7 +410,9 @@
           ],
           "caseIds": [
             "TC-SAVE-06"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -521,7 +583,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-LIST-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -615,7 +679,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-SETTINGS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1796714074000
         },
         {
           "id": "REQ-MEMBER-SETTINGS-02",
@@ -629,7 +695,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-SETTINGS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -761,7 +829,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-LIFECYCLE-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-MEMBER-LIFECYCLE-02",
@@ -775,7 +845,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-LIFECYCLE-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-MEMBER-LIFECYCLE-03",
@@ -789,7 +861,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-LIFECYCLE-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-MEMBER-LIFECYCLE-04",
@@ -803,7 +877,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-LIFECYCLE-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-MEMBER-LIFECYCLE-05",
@@ -817,7 +893,9 @@
           ],
           "caseIds": [
             "TC-MEMBER-LIFECYCLE-05"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -979,7 +1057,9 @@
           ],
           "caseIds": [
             "TC-BENEFITS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-BENEFITS-02",
@@ -993,7 +1073,9 @@
           ],
           "caseIds": [
             "TC-BENEFITS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-BENEFITS-03",
@@ -1007,7 +1089,9 @@
           ],
           "caseIds": [
             "TC-BENEFITS-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -1167,7 +1251,9 @@
           ],
           "caseIds": [
             "TC-PLAN-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-PLAN-02",
@@ -1181,7 +1267,9 @@
           ],
           "caseIds": [
             "TC-PLAN-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-PLAN-03",
@@ -1195,7 +1283,9 @@
           ],
           "caseIds": [
             "TC-PLAN-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -1360,7 +1450,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-LIST-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-LIST-02",
@@ -1374,7 +1466,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-LIST-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -1475,7 +1569,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-FORM-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-FORM-02",
@@ -1489,7 +1585,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-FORM-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-FORM-03",
@@ -1503,7 +1601,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-FORM-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -1670,7 +1770,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-AMOUNT-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-AMOUNT-02",
@@ -1684,7 +1786,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-AMOUNT-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-AMOUNT-03",
@@ -1698,7 +1802,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-AMOUNT-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -1827,7 +1933,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-TIMES-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-TIMES-02",
@@ -1841,7 +1949,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-TIMES-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-TIMES-03",
@@ -1855,7 +1965,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-TIMES-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -1962,7 +2074,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-VALIDITY-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-VALIDITY-02",
@@ -1976,7 +2090,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-VALIDITY-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-VALIDITY-03",
@@ -1990,7 +2106,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-VALIDITY-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-VALIDITY-04",
@@ -2004,7 +2122,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-VALIDITY-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -2161,7 +2281,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-REFUND-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-REFUND-02",
@@ -2175,7 +2297,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-REFUND-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-VOUCHER-REFUND-03",
@@ -2189,7 +2313,9 @@
           ],
           "caseIds": [
             "TC-VOUCHER-REFUND-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -2305,7 +2431,9 @@
           ],
           "caseIds": [
             "TC-DEMAND-PAYMENT-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-DEMAND-PAYMENT-02",
@@ -2319,7 +2447,9 @@
           ],
           "caseIds": [
             "TC-DEMAND-PAYMENT-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-DEMAND-PAYMENT-03",
@@ -2333,7 +2463,9 @@
           ],
           "caseIds": [
             "TC-DEMAND-PAYMENT-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-DEMAND-PAYMENT-04",
@@ -2347,7 +2479,9 @@
           ],
           "caseIds": [
             "TC-DEMAND-PAYMENT-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -2490,7 +2624,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-LIST-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1796395588000
         },
         {
           "id": "REQ-ACTIVITY-LIST-02",
@@ -2504,7 +2640,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-LIST-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-ACTIVITY-LIST-03",
@@ -2518,7 +2656,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-LIST-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1796395588000
         },
         {
           "id": "REQ-ACTIVITY-LIST-04",
@@ -2532,7 +2672,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-LIST-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -2700,7 +2842,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-FORM-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-ACTIVITY-FORM-02",
@@ -2714,7 +2858,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-FORM-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1796395588000
         },
         {
           "id": "REQ-ACTIVITY-FORM-03",
@@ -2728,7 +2874,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-FORM-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1796395588000
         }
       ],
       "actions": [
@@ -2920,7 +3068,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-REWARDS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-ACTIVITY-REWARDS-02",
@@ -2934,7 +3084,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-REWARDS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-ACTIVITY-REWARDS-03",
@@ -2948,7 +3100,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-REWARDS-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-ACTIVITY-REWARDS-04",
@@ -2962,7 +3116,9 @@
           ],
           "caseIds": [
             "TC-ACTIVITY-REWARDS-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -3138,7 +3294,9 @@
           ],
           "caseIds": [
             "TC-FIRST-REGISTRATION-01"
-          ]
+          ],
+          "createdAt": 1796395588000,
+          "updatedAt": 1796395588000
         },
         {
           "id": "REQ-FIRST-REGISTRATION-02",
@@ -3152,7 +3310,9 @@
           ],
           "caseIds": [
             "TC-FIRST-REGISTRATION-02"
-          ]
+          ],
+          "createdAt": 1796395588000,
+          "updatedAt": 1796395588000
         },
         {
           "id": "REQ-FIRST-REGISTRATION-03",
@@ -3166,7 +3326,9 @@
           ],
           "caseIds": [
             "TC-FIRST-REGISTRATION-03"
-          ]
+          ],
+          "createdAt": 1796395588000,
+          "updatedAt": 1796395588000
         },
         {
           "id": "REQ-FIRST-REGISTRATION-04",
@@ -3180,7 +3342,9 @@
           ],
           "caseIds": [
             "TC-FIRST-REGISTRATION-04"
-          ]
+          ],
+          "createdAt": 1796395588000,
+          "updatedAt": 1796395588000
         }
       ],
       "actions": [
@@ -3342,7 +3506,9 @@
           ],
           "caseIds": [
             "TC-INVITATION-ENGINE-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INVITATION-ENGINE-02",
@@ -3356,7 +3522,9 @@
           ],
           "caseIds": [
             "TC-INVITATION-ENGINE-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INVITATION-ENGINE-03",
@@ -3370,7 +3538,9 @@
           ],
           "caseIds": [
             "TC-INVITATION-ENGINE-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INVITATION-ENGINE-04",
@@ -3384,7 +3554,9 @@
           ],
           "caseIds": [
             "TC-INVITATION-ENGINE-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INVITATION-ENGINE-05",
@@ -3398,7 +3570,9 @@
           ],
           "caseIds": [
             "TC-INVITATION-ENGINE-05"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -3562,7 +3736,9 @@
           ],
           "caseIds": [
             "TC-ASSETS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-ASSETS-02",
@@ -3576,7 +3752,9 @@
           ],
           "caseIds": [
             "TC-ASSETS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -3687,7 +3865,9 @@
           ],
           "caseIds": [
             "TC-ASSET-DETAIL-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-ASSET-DETAIL-02",
@@ -3701,7 +3881,9 @@
           ],
           "caseIds": [
             "TC-ASSET-DETAIL-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -3814,7 +3996,9 @@
           ],
           "caseIds": [
             "TC-INVITES-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INVITES-02",
@@ -3828,7 +4012,9 @@
           ],
           "caseIds": [
             "TC-INVITES-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -3946,7 +4132,9 @@
           ],
           "caseIds": [
             "TC-INVITE-DETAIL-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -4021,7 +4209,9 @@
           ],
           "caseIds": [
             "TC-AUDIT-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-AUDIT-02",
@@ -4035,7 +4225,9 @@
           ],
           "caseIds": [
             "TC-AUDIT-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -4132,7 +4324,9 @@
           ],
           "caseIds": [
             "TC-GRANTS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-GRANTS-02",
@@ -4146,7 +4340,9 @@
           ],
           "caseIds": [
             "TC-GRANTS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -4275,7 +4471,9 @@
           ],
           "caseIds": [
             "TC-GRANT-DETAIL-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -4370,7 +4568,9 @@
           ],
           "caseIds": [
             "TC-RETRY-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-RETRY-02",
@@ -4384,7 +4584,9 @@
           ],
           "caseIds": [
             "TC-RETRY-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-RETRY-03",
@@ -4398,7 +4600,9 @@
           ],
           "caseIds": [
             "TC-RETRY-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -4491,7 +4695,9 @@
           ],
           "caseIds": [
             "TC-REVOKE-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-REVOKE-02",
@@ -4505,7 +4711,9 @@
           ],
           "caseIds": [
             "TC-REVOKE-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -4589,13 +4797,15 @@
           ],
           "caseIds": [
             "TC-EXPORTS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-EXPORTS-02",
           "title": "导出字段与安全文本",
           "status": "界面已实现",
-          "description": "各页签导出自身列；单元格引号和换行转义，首字符=、+、@、-加前缀避免公式执行。",
+          "description": "三个页签导出各自字段，均含创建时间和修改时间。单元格引号和换行转义，首字符=、+、@、-加前缀避免公式执行。",
           "acceptance": [
             "字符串不变成公式执行",
             "中文、引号及换行不导致错列",
@@ -4603,7 +4813,9 @@
           ],
           "caseIds": [
             "TC-EXPORTS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1796798934373
         }
       ],
       "actions": [
@@ -4622,7 +4834,7 @@
           "control": "文件",
           "required": "只读",
           "default": "当前筛选",
-          "constraints": "用户编号、姓名、手机号、会员状态、到期时间、有效邀请、可用券张数。",
+          "constraints": "用户编号、姓名、手机号、会员状态、到期时间、有效邀请、可用券张数、创建时间、修改时间。",
           "linkage": "只读来源值；查看本字段不写入数据，配置改变不回写历史快照。",
           "error": "只读展示，无输入校验；缺失历史数据按相应详情规则展示，不补造业务记录。"
         },
@@ -4632,7 +4844,7 @@
           "control": "文件",
           "required": "只读",
           "default": "当前筛选",
-          "constraints": "事件编号、邀请人、新用户、身份、状态、活动判定、原因、时间。",
+          "constraints": "事件编号、邀请人、新用户、身份、状态、活动判定、原因、时间、创建时间、修改时间。",
           "linkage": "只读来源值；查看本字段不写入数据，配置改变不回写历史快照。",
           "error": "只读展示，无输入校验；缺失历史数据按相应详情规则展示，不补造业务记录。"
         },
@@ -4642,7 +4854,7 @@
           "control": "文件",
           "required": "只读",
           "default": "当前筛选",
-          "constraints": "发放单号、用户、类型、奖励、状态、来源（含注册奖励）、来源活动／编号、来源事件、规则快照、原因、创建时间。",
+          "constraints": "发放单号、用户、类型、奖励、状态、来源（含注册奖励）、来源活动／编号、来源事件、规则快照、原因、创建时间、修改时间。",
           "linkage": "只读来源值；查看本字段不写入数据，配置改变不回写历史快照。",
           "error": "只读展示，无输入校验；缺失历史数据按相应详情规则展示，不补造业务记录。"
         }
@@ -4707,7 +4919,9 @@
           ],
           "caseIds": [
             "TC-STORAGE-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-STORAGE-02",
@@ -4721,7 +4935,9 @@
           ],
           "caseIds": [
             "TC-STORAGE-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-STORAGE-03",
@@ -4735,7 +4951,9 @@
           ],
           "caseIds": [
             "TC-STORAGE-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -4844,7 +5062,9 @@
           ],
           "caseIds": [
             "TC-TOOLS-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-TOOLS-02",
@@ -4858,7 +5078,9 @@
           ],
           "caseIds": [
             "TC-TOOLS-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -4959,7 +5181,9 @@
           ],
           "caseIds": [
             "TC-INTEGRATION-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INTEGRATION-02",
@@ -4973,7 +5197,9 @@
           ],
           "caseIds": [
             "TC-INTEGRATION-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INTEGRATION-03",
@@ -4987,7 +5213,9 @@
           ],
           "caseIds": [
             "TC-INTEGRATION-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INTEGRATION-04",
@@ -5001,7 +5229,9 @@
           ],
           "caseIds": [
             "TC-INTEGRATION-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INTEGRATION-05",
@@ -5015,7 +5245,9 @@
           ],
           "caseIds": [
             "TC-INTEGRATION-05"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-INTEGRATION-06",
@@ -5029,7 +5261,9 @@
           ],
           "caseIds": [
             "TC-INTEGRATION-06"
-          ]
+          ],
+          "createdAt": 1796395588000,
+          "updatedAt": 1796395588000
         }
       ],
       "actions": [],
@@ -5171,7 +5405,9 @@
           ],
           "caseIds": [
             "TC-DATA-CONTRACT-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [],
@@ -5312,7 +5548,9 @@
           ],
           "caseIds": [
             "TC-DOCUMENTATION-01"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-DOCUMENTATION-02",
@@ -5326,7 +5564,9 @@
           ],
           "caseIds": [
             "TC-DOCUMENTATION-02"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-DOCUMENTATION-03",
@@ -5340,7 +5580,9 @@
           ],
           "caseIds": [
             "TC-DOCUMENTATION-03"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         },
         {
           "id": "REQ-DOCUMENTATION-04",
@@ -5354,7 +5596,9 @@
           ],
           "caseIds": [
             "TC-DOCUMENTATION-04"
-          ]
+          ],
+          "createdAt": 1795342237000,
+          "updatedAt": 1795342237000
         }
       ],
       "actions": [
@@ -5485,9 +5729,12 @@
         "member_settings",
         "benefits",
         "member_lifecycle",
-        "save"
+        "save",
+        "lists"
       ],
-      "actionEntries": {},
+      "actionEntries": {
+        "lists": []
+      },
       "readonly": false
     },
     "member_close_confirm": {
@@ -5724,14 +5971,16 @@
       "sectionIds": [
         "activity_list",
         "activity_form",
-        "activity_rewards"
+        "activity_rewards",
+        "lists"
       ],
       "actionEntries": {
         "activity_list": [
           "编辑活动",
           "关闭活动详情"
         ],
-        "activity_form": []
+        "activity_form": [],
+        "lists": []
       },
       "readonly": true
     },
@@ -5831,27 +6080,35 @@
     "asset_detail": {
       "title": "用户资产详情",
       "sectionIds": [
-        "asset_detail"
+        "asset_detail",
+        "lists"
       ],
-      "actionEntries": {},
+      "actionEntries": {
+        "lists": []
+      },
       "readonly": false
     },
     "invite_detail": {
       "title": "邀请事件详情",
       "sectionIds": [
-        "invite_detail"
+        "invite_detail",
+        "lists"
       ],
-      "actionEntries": {},
+      "actionEntries": {
+        "lists": []
+      },
       "readonly": false
     },
     "grant_detail": {
       "title": "奖励发放详情",
       "sectionIds": [
         "grant_detail",
-        "first_registration"
+        "first_registration",
+        "lists"
       ],
       "actionEntries": {
-        "first_registration": []
+        "first_registration": [],
+        "lists": []
       },
       "readonly": false
     },
@@ -5987,7 +6244,8 @@
       "title": "活动详情 · 新用户首次注册",
       "sectionIds": [
         "first_registration",
-        "activity_list"
+        "activity_list",
+        "lists"
       ],
       "actionEntries": {
         "first_registration": [
@@ -5996,7 +6254,8 @@
         "activity_list": [
           "编辑活动",
           "关闭活动详情"
-        ]
+        ],
+        "lists": []
       },
       "readonly": true
     }

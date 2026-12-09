@@ -22,7 +22,7 @@ test('接入待定事项不能混入界面已实现需求',()=>{
  assert.ok(integration.requirements.length)
  assert.ok(integration.requirements.every(r=>['服务待接入','业务待确认'].includes(r.status)))
  const ids=spec.sections.flatMap(s=>s.requirements.map(r=>r.id)),cases=spec.sections.flatMap(s=>s.cases)
- assert.equal(ids.length,101);assert.equal(cases.length,101)
+ assert.equal(ids.length,102);assert.equal(cases.length,102)
  assert.ok(cases.every(c=>c.preconditions&&c.steps.length&&c.expected.length))
 })
 test('说明导出转义表格和HTML内容，不把输入变为标记或脚本',()=>{

@@ -1,7 +1,8 @@
 export type Tone = 'success'|'warning'|'danger'|'info'|'primary'
 export type Role = 'parent'|'teacher'|'partner'
-export type Plan = {id:string; name:string; months:number; price:number; enabled:boolean}
-export type Benefit = {code:string; name:string; description:string; enabled:boolean; icon:string}
+export type RecordTimes = { createdAt?: number; updatedAt?: number }
+export type Plan = RecordTimes & {id:string; name:string; months:number; price:number; enabled:boolean}
+export type Benefit = RecordTimes & {code:string; name:string; description:string; enabled:boolean; icon:string}
 export type MemberCloseMode='purchase-only'|'all'
 export const memberCloseModeLabels:Record<MemberCloseMode,string>={'purchase-only':'仅关闭会员购买',all:'关闭会员及全部权益'}
 export type MemberClosedClock='continue'|'pause'|'invalidate'
@@ -19,7 +20,7 @@ export function benefitIconError(value:string):string{
 export type VoucherUsageRules={orderScope:string[];minSpend:number;maxPerOrder:number;withPromotion:boolean;refund:''|'original'|'extend'|'none';refundExtendDays:number}
 export type VoucherType='amount'|'times'
 export const voucherTypeLabels:Record<VoucherType,string>={amount:'金额券',times:'抵用券'}
-export type VoucherTemplate = {id:string; name:string; type:VoucherType; amount:number|null; enabled:boolean; validity:'relative'|'fixed'; days:number; fixedStart:string; fixedEnd:string; totalLimit:number; perUserLimit:number; note:string;usage:VoucherUsageRules}
+export type VoucherTemplate = RecordTimes & {id:string; name:string; type:VoucherType; amount:number|null; enabled:boolean; validity:'relative'|'fixed'; days:number; fixedStart:string; fixedEnd:string; totalLimit:number; perUserLimit:number; note:string;usage:VoucherUsageRules}
 export const voucherOrderScopes=['需求单支付','会员支付','订单支付']
 export const timesVoucherScope='需求发布'
 export const timesVoucherScopes=[timesVoucherScope,'接单支付']
@@ -47,8 +48,8 @@ export function grantUsage(grant:Grant):VoucherUsageRules|null{return grant.usag
 export function voucherThresholdSummary(rules:VoucherUsageRules):string{return (rules.minSpend??0)>0?'满 ¥'+money(rules.minSpend)+' 可用':'无门槛'}
 export function voucherUsageSummary(rules:VoucherUsageRules,type:VoucherType='amount'):string{return (type==='times'?'每张抵用'+redemptionContent(rules.orderScope)+'，抵扣本次全部应付费用，不限金额':voucherThresholdSummary(rules)+((rules.minSpend??0)>0?'（优惠前金额，多张累计门槛）':'')+' · 每单最多'+rules.maxPerOrder+'张')+' · '+(rules.withPromotion?'可与其他优惠同享':'不与其他优惠同享')+' · '+voucherRefundLabels[rules.refund]+(rules.refund==='extend'?'（'+rules.refundExtendDays+'天）':'')}
 export type InvitationRules={period:'permanent'|'range';start:string;end:string;inviterRoles:Role[];inviteeRoles:Role[];riskPolicy:'hold'|'block'}
-export type MemberReward={kind:'member';enabled:boolean;target:number;months:number;repeat:boolean;perUserLimit:number}
-export type VoucherReward={kind:'voucher';enabled:boolean;target:number;templateId:string;quantity:number;repeat:boolean;perUserLimit:number}
+export type MemberReward=RecordTimes & {kind:'member';enabled:boolean;target:number;months:number;repeat:boolean;perUserLimit:number}
+export type VoucherReward=RecordTimes & {kind:'voucher';enabled:boolean;target:number;templateId:string;quantity:number;repeat:boolean;perUserLimit:number}
 export type ActivityReward=MemberReward|VoucherReward
 export const activityTriggerLabels = {
   'invite-register': '邀请新用户首次完成注册',
@@ -56,7 +57,7 @@ export const activityTriggerLabels = {
 } as const
 export type ActivityTrigger = keyof typeof activityTriggerLabels
 // Priority is retained only to read existing activity policies; new forms do not configure it.
-export type Activity=InvitationRules&{id:string;name:string;enabled:boolean;archived?:boolean;trigger:ActivityTrigger;priority?:number;note:string;rewards:ActivityReward[]}
+export type Activity=InvitationRules & RecordTimes & {id:string;name:string;enabled:boolean;archived?:boolean;trigger:ActivityTrigger;priority?:number;note:string;rewards:ActivityReward[]}
 export type Config = {
   demandPayment:{enabled:boolean;amount:number};
   member:{enabled:boolean; closeMode:MemberCloseMode; closedClock:MemberClosedClock; badgeIcon:string; plans:Plan[]; benefits:Benefit[]};
@@ -65,7 +66,7 @@ export type Config = {
 }
 export type ConfigModule='member'|'plan'|'template'|'activity'|'demand-payment'
 export type Issue={section:string;field:string;message:string}
-export type Progress={count:number;target:number;months:number;version:string;reward?:ActivityReward;template?:VoucherTemplate;usage?:VoucherUsageRules}
+export type Progress=RecordTimes & {count:number;target:number;months:number;version:string;reward?:ActivityReward;template?:VoucherTemplate;usage?:VoucherUsageRules}
 export type InviteEvent={id:string;inviterId:string;inviteeId:string;name:string;role:Role;inviterRole:Role;at:number;isNew:boolean;risk:boolean;failure:'none'|'member'|'voucher'|'both';boundAt?:number}
 export type RegistrationEvent = {
   id: string
@@ -74,11 +75,11 @@ export type RegistrationEvent = {
   isNew: boolean
   invitation?: Pick<InviteEvent, 'inviterId' | 'inviterRole' | 'boundAt' | 'risk' | 'failure'>
 }
-export type ActivityResult={activityId:string;activityName:string;status:'已计数'|'未命中'|'待核验'|'不计奖'|'优先级排除';reason:string}
-export type InviteRecord=InviteEvent&{status:'有效'|'不计奖'|'待核验';reason:string;version:string;configSnapshot?:Config;activityResults?:ActivityResult[]}
+export type ActivityResult=RecordTimes & {activityId:string;activityName:string;status:'已计数'|'未命中'|'待核验'|'不计奖'|'优先级排除';reason:string}
+export type InviteRecord=InviteEvent & RecordTimes & {status:'有效'|'不计奖'|'待核验';reason:string;version:string;configSnapshot?:Config;activityResults?:ActivityResult[]}
 export type GrantStatus='已发放'|'发放失败'|'待发放'|'已撤回'|'人工处理'|'已失效'
-export type Grant={id:string;key:string;userId:string;kind:'member'|'voucher';source:'邀请奖励'|'注册奖励'|'购买会员'|'人工补发';eventId:string;activityId?:string;activityName?:string;version:string;status:GrantStatus;reason:string;createdAt:number;issuedAt?:number;amount:number|null;months:number;template?:VoucherTemplate;usage?:VoucherUsageRules;expiresAt?:number;usedAt?:number;lockedUntil?:number;beforeExpiry?:number;memberStart?:number;memberEnd?:number;attempts:number}
-export type User={id:string;name:string;phone:string;role:Role;memberExpiry:number|null;blocked:boolean}
+export type Grant=RecordTimes & {id:string;key:string;userId:string;kind:'member'|'voucher';source:'邀请奖励'|'注册奖励'|'购买会员'|'人工补发';eventId:string;activityId?:string;activityName?:string;version:string;status:GrantStatus;reason:string;createdAt:number;issuedAt?:number;amount:number|null;months:number;template?:VoucherTemplate;usage?:VoucherUsageRules;expiresAt?:number;usedAt?:number;lockedUntil?:number;beforeExpiry?:number;memberStart?:number;memberEnd?:number;attempts:number}
+export type User=RecordTimes & {id:string;name:string;phone:string;role:Role;memberExpiry:number|null;blocked:boolean}
 export const memberSuspended=(c:Config)=>!c.member.enabled&&c.member.closeMode==='all'
 export const memberInvalidating=(c:Config)=>memberSuspended(c)&&c.member.closedClock==='invalidate'
 export function memberExpiryAt(store:Store,user:User,now:number):number|null{
@@ -262,7 +263,11 @@ function upgradeConfig(old:LegacyConfig):Config{
 function normalizeConfig(c:Config){
  c.demandPayment={enabled:c.demandPayment?.enabled??true,amount:c.demandPayment?.amount??9.9}
  const {enabled,closeMode,closedClock,badgeIcon,benefits,plans}=c.member
- c.member={enabled,closeMode:closeMode??'purchase-only',closedClock:closedClock??'continue',badgeIcon:typeof badgeIcon==='string'?badgeIcon:'',benefits:benefits.map(b=>({...b,icon:typeof b.icon==='string'?b.icon:''})),plans:plans.map(({id,name,months,price,enabled})=>({id,name,months,price,enabled}))}
+ c.member={enabled,closeMode:closeMode??'purchase-only',closedClock:closedClock??'continue',badgeIcon:typeof badgeIcon==='string'?badgeIcon:'',benefits:benefits.map(b=>({...b,icon:typeof b.icon==='string'?b.icon:''})),plans:plans.map(({id,name,months,price,enabled,createdAt,updatedAt})=>({
+   id,name,months,price,enabled,
+   ...(createdAt === undefined ? {} : { createdAt }),
+   ...(updatedAt === undefined ? {} : { updatedAt }),
+  }))}
  const old=c.vouchers as Config['vouchers']&LegacyVoucherUsage
  c.vouchers={templates:old.templates.map(t=>({...t,type:t.type??'amount',name:voucherTemplateName(t),note:t.type==='times'?t.note.replaceAll('次数券','抵用券'):t.note.replaceAll('抵用券','优惠券'),usage:templateUsage(t,old)}))}
  c.activities=c.activities.map(activity=>{
@@ -463,7 +468,7 @@ export function processRegistration(store: Store, event: RegistrationEvent, c: C
       ...event.invitation, id, inviteeId: user.id, name: user.name, role: user.role, at, isNew: true,
     }, c, version)
   }
-  store.users.push(clone(user))
+  store.users.push({ ...clone(user), createdAt: at })
   if (!activityRoles.includes(user.role)) return grants
 
   for (const activity of c.activities) {
